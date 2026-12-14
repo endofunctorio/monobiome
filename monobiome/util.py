@@ -15,12 +15,12 @@ def oklch_distance(xc: Color, yc: Color) -> float:
     """
     Compute the distance between two colors in OKLCH space.
 
-    Note: `xc` and `yc` are presumed to be OKLCH colors already, such that
-    `.coords()` yields an `(l, c, h)` triple directly rather than first
+    Note: ``xc`` and ``yc`` are presumed to be OKLCH colors already, such that
+    ``.coords()`` yields an ``(l, c, h)`` triple directly rather than first
     requiring conversion. When we can make this assumption, we save roughly an
     order of magnitude in runtime.
 
-    1. `xc.distance(yc, space="oklch")`: 500k evals takes ~2s
+    1. ``xc.distance(yc, space="oklch")``: 500k evals takes ~2s
     2. This method: 500k evals takes ~0.2s
     """
 

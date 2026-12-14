@@ -2,15 +2,17 @@
 # file: https://github.com/facelessuser/coloraide/blob/main/tools/gamut_3d_plotly.py
 
 """Plot color space using Plotly."""
-import sys
-import argparse
-from scipy.spatial import Delaunay
-import plotly.graph_objects as go
-import math
-import plotly.io as io
+
 import os
+import sys
 import json
+import math
+import argparse
+
 import numpy as np
+import plotly.io as io
+import plotly.graph_objects as go
+from scipy.spatial import Delaunay
 
 sys.path.insert(0, os.getcwd())
 
@@ -18,27 +20,29 @@ try:
     from coloraide_extras.everything import ColorAll as Color
 except ImportError:
     from coloraide.everything import ColorAll as Color
-from coloraide.spaces import HSLish, HSVish, HWBish, Labish, LChish, RGBish  # noqa: E402
 from coloraide import algebra as alg  # noqa: E402
+from coloraide.spaces import HSLish, HSVish, HWBish, Labish, LChish, RGBish  # noqa: E402
 
-FORCE_OWN_GAMUT = {'ryb', 'ryb-biased'}
+FORCE_OWN_GAMUT = {"ryb", "ryb-biased"}
 
 
 def get_face_color(cmap, simplex, filters):
     """Get best color."""
 
-    return Color.average([cmap[simplex[0]], cmap[simplex[1]], cmap[simplex[2]]], space='srgb').to_string(hex=True)
+    return Color.average(
+        [cmap[simplex[0]], cmap[simplex[1]], cmap[simplex[2]]], space="srgb"
+    ).to_string(hex=True)
 
 
 def create_custom_hsl(gamut):
     """Create a custom color object that has access to a special `hsl-gamut` space to map surface in."""
 
     cs = Color.CS_MAP[gamut]
-    hsl = Color.CS_MAP['hsl']
+    hsl = Color.CS_MAP["hsl"]
     scale = not isinstance(cs, RGBish)
 
     class HSL(type(hsl)):
-        NAME = f'-hsl-{gamut}'
+        NAME = f"-hsl-{gamut}"
         BASE = gamut
         GAMUT_CHECK = gamut
         CLIP_SPACE = None
@@ -61,9 +65,15 @@ def create_custom_hsl(gamut):
             # Convert from HSL back to its original space
             coords = hsl.to_base(coords)
             # Scale and offset the values back to the origin space's configuration
-            coords[0] = coords[0] * (self.SCALE_1 - self.OFFSET_1) + self.OFFSET_1
-            coords[1] = coords[1] * (self.SCALE_2 - self.OFFSET_2) + self.OFFSET_2
-            coords[2] = coords[2] * (self.SCALE_3 - self.OFFSET_3) + self.OFFSET_3
+            coords[0] = (
+                coords[0] * (self.SCALE_1 - self.OFFSET_1) + self.OFFSET_1
+            )
+            coords[1] = (
+                coords[1] * (self.SCALE_2 - self.OFFSET_2) + self.OFFSET_2
+            )
+            coords[2] = (
+                coords[2] * (self.SCALE_3 - self.OFFSET_3) + self.OFFSET_3
+            )
             ordered = [0.0, 0.0, 0.0]
             # Consistently order a given color spaces points based on its type
             for e, c in enumerate(coords):
@@ -76,9 +86,15 @@ def create_custom_hsl(gamut):
             # Undo order a given color spaces points based on its type
             coords = [coords[i] for i in self.INDEXES]
             # Scale and offset the values such that channels are between 0 - 1
-            coords[0] = (coords[0] - self.OFFSET_1) / (self.SCALE_1 - self.OFFSET_1)
-            coords[1] = (coords[1] - self.OFFSET_2) / (self.SCALE_2 - self.OFFSET_2)
-            coords[2] = (coords[2] - self.OFFSET_3) / (self.SCALE_3 - self.OFFSET_3)
+            coords[0] = (coords[0] - self.OFFSET_1) / (
+                self.SCALE_1 - self.OFFSET_1
+            )
+            coords[1] = (coords[1] - self.OFFSET_2) / (
+                self.SCALE_2 - self.OFFSET_2
+            )
+            coords[2] = (coords[2] - self.OFFSET_3) / (
+                self.SCALE_3 - self.OFFSET_3
+            )
             # Convert to HSL
             return hsl.from_base(coords)
 
@@ -90,7 +106,9 @@ def create_custom_hsl(gamut):
     return ColorCyl
 
 
-def create3d(fig, x, y, z, tri, cmap, edges, faces, ecolor, fcolor, opacity, filters):
+def create3d(
+    fig, x, y, z, tri, cmap, edges, faces, ecolor, fcolor, opacity, filters
+):
     """Create the 3D renders."""
 
     i, j, k = tri.simplices.T
@@ -104,12 +122,15 @@ def create3d(fig, x, y, z, tri, cmap, edges, faces, ecolor, fcolor, opacity, fil
             k=k,
             vertexcolor=cmap if not faces else None,
             facecolor=[
-                get_face_color(cmap, t, filters) if not fcolor else fcolor for t in tri.simplices
-            ] if faces else None,
-            flatshading = True,
-            lighting = {"vertexnormalsepsilon": 0, "facenormalsepsilon": 0}
+                get_face_color(cmap, t, filters) if not fcolor else fcolor
+                for t in tri.simplices
+            ]
+            if faces
+            else None,
+            flatshading=True,
+            lighting={"vertexnormalsepsilon": 0, "facenormalsepsilon": 0},
         )
-        mesh.update(hoverinfo='skip')
+        mesh.update(hoverinfo="skip")
         mesh.update(opacity=opacity)
         fig.add_traces([mesh])
 
@@ -124,7 +145,9 @@ def create3d(fig, x, y, z, tri, cmap, edges, faces, ecolor, fcolor, opacity, fil
             ye.extend([y[p0], y[p1], y[p2], y[p0], None])
             ze.extend([z[p0], z[p1], z[p2], z[p0], None])
             if ecolor is None:
-                tri_colors.extend([cmap[p0], cmap[p1], cmap[p2], cmap[p0], '#000000'])
+                tri_colors.extend(
+                    [cmap[p0], cmap[p1], cmap[p2], cmap[p0], "#000000"]
+                )
 
         # Use a single color for edges.
         if ecolor is not None:
@@ -134,13 +157,13 @@ def create3d(fig, x, y, z, tri, cmap, edges, faces, ecolor, fcolor, opacity, fil
             x=xe,
             y=ye,
             z=ze,
-            mode='lines',
-            marker={'size':0},
+            mode="lines",
+            marker={"size": 0},
             showlegend=False,
-            name='',
-            line={'color': tri_colors}
+            name="",
+            line={"color": tri_colors},
         )
-        lines.update(hoverinfo='skip')
+        lines.update(hoverinfo="skip")
         fig.add_traces([lines])
 
 
@@ -158,7 +181,7 @@ def cyl_disc(
     fcolor,
     gmap,
     flags,
-    filters
+    filters,
 ):
     """
     Plot cylindrical disc on either top or bottom of an RGB cylinder.
@@ -171,7 +194,7 @@ def cyl_disc(
 
     # Using a lightness of 0 can sometimes cause the bottom not to show with certain resolutions, so use a very
     # small value instead.
-    zpos = 1e-16 if location == 'bottom' else 1.0 * factor
+    zpos = 1e-16 if location == "bottom" else 1.0 * factor
 
     x = []
     y = []
@@ -182,10 +205,13 @@ def cyl_disc(
 
     # Interpolate a circle on the outer edge
     s1 = ColorCyl.steps(
-        [ColorCyl(gamut, [hue, 1 * factor, 1 * zpos]) for hue in alg.linspace(0, 360, 2, endpoint=True)],
+        [
+            ColorCyl(gamut, [hue, 1 * factor, 1 * zpos])
+            for hue in alg.linspace(0, 360, 2, endpoint=True)
+        ],
         steps=max(7, (resolution // 6) * 6 + 1),
         space=gamut,
-        hue='specified'
+        hue="specified",
     )
     s2 = ColorCyl(gamut, [alg.NaN, 1e-16, alg.NaN])
 
@@ -193,8 +219,8 @@ def cyl_disc(
     step = int(resolution / 2)
     for r in range(step):
         for t1 in s1:
-            s2['hue'] = t1['hue']
-            c = t1.mix(s2, r / (step - 1), space=gamut, hue='specified')
+            s2["hue"] = t1["hue"]
+            c = t1.mix(s2, r / (step - 1), space=gamut, hue="specified")
             hue = c._space.hue_index()
             radius = c._space.radial_index()
             u.append(c[radius])
@@ -204,28 +230,35 @@ def cyl_disc(
             store_coords(c, x, y, z, flags)
 
             # Ensure colors fit in output color gamut.
-            s = c.convert('srgb')
+            s = c.convert("srgb")
             if not s.in_gamut():
                 s.fit(**gmap)
             else:
                 s.clip()
 
             if filters:
-                s.filter(filters[0], **filters[1], in_place=True, out_space=s.space()).clip()
+                s.filter(
+                    filters[0],
+                    **filters[1],
+                    in_place=True,
+                    out_space=s.space(),
+                ).clip()
 
             cmap.append(s.to_string(hex=True))
 
     # Calculate triangles
     tri = Delaunay([*zip(u, v)])
 
-    create3d(fig, x, y, z, tri, cmap, edges, faces, ecolor, fcolor, opacity, filters)
+    create3d(
+        fig, x, y, z, tri, cmap, edges, faces, ecolor, fcolor, opacity, filters
+    )
 
 
 def store_coords(c, x, y, z, flags):
     """Store coordinates."""
 
     # LCh spaces
-    if flags['is_lchish']:
+    if flags["is_lchish"]:
         light, chroma, hue = c._space.names()
         a, b = alg.polar_to_rect(c[chroma], c[hue])
         x.append(a)
@@ -233,7 +266,7 @@ def store_coords(c, x, y, z, flags):
         z.append(c[light])
 
     # HSL, HSV, or HWB spaces
-    elif flags['is_hslish'] or flags['is_hsvish'] or flags['is_hwbish']:
+    elif flags["is_hslish"] or flags["is_hsvish"] or flags["is_hwbish"]:
         hue, sat, light = c._space.names()
         a, b = alg.polar_to_rect(c[sat], c[hue])
         x.append(a)
@@ -241,7 +274,7 @@ def store_coords(c, x, y, z, flags):
         z.append(c[light])
 
     # Any other generic cylindrical space that doesn't fit in the categories above.
-    elif flags['is_cyl']:
+    elif flags["is_cyl"]:
         hue = c._space.hue_index()
         radius = c._space.radial_index()
         a, b = alg.polar_to_rect(c[radius], c[hue])
@@ -250,7 +283,7 @@ def store_coords(c, x, y, z, flags):
         z.append(c[3 - hue - radius])
 
     # Lab spaces
-    elif flags['is_labish']:
+    elif flags["is_labish"]:
         light, a, b = c._space.names()
         x.append(c[a])
         y.append(c[b])
@@ -263,22 +296,34 @@ def store_coords(c, x, y, z, flags):
         z.append(c[2])
 
 
-def render_space_cyl(fig, space, gamut, resolution, opacity, edges, faces, ecolor, fcolor, gmap, filters):
+def render_space_cyl(
+    fig,
+    space,
+    gamut,
+    resolution,
+    opacity,
+    edges,
+    faces,
+    ecolor,
+    fcolor,
+    gmap,
+    filters,
+):
     """Renders the color space using an HSL cylinder that is then mapped to the given space."""
 
     target = Color.CS_MAP[space]
     flags = {
-        'is_cyl': target.is_polar(),
-        'is_labish': isinstance(target, Labish),
-        'is_lchish': isinstance(target, LChish),
-        'is_hslish': isinstance(target, HSLish),
-        'is_hwbish': isinstance(target, HWBish),
-        'is_hsvish': isinstance(target, HSVish)
+        "is_cyl": target.is_polar(),
+        "is_labish": isinstance(target, Labish),
+        "is_lchish": isinstance(target, LChish),
+        "is_hslish": isinstance(target, HSLish),
+        "is_hwbish": isinstance(target, HWBish),
+        "is_hsvish": isinstance(target, HSVish),
     }
 
     # Determine the gamut mapping space to use.
     # Some spaces cannot be generalized (HWB and HPLuv for instance).
-    if flags['is_hwbish']:
+    if flags["is_hwbish"]:
         ColorCyl = Color
         gspace = space
     elif Color.CS_MAP[gamut].is_polar():
@@ -287,7 +332,7 @@ def render_space_cyl(fig, space, gamut, resolution, opacity, edges, faces, ecolo
     else:
         _gamut = space if space in FORCE_OWN_GAMUT else gamut
         ColorCyl = create_custom_hsl(_gamut)
-        gspace = f'-hsl-{_gamut}'
+        gspace = f"-hsl-{_gamut}"
     cs = ColorCyl.CS_MAP[gspace]
 
     # Adjust scaling factor if the mapping space requires it
@@ -306,10 +351,13 @@ def render_space_cyl(fig, space, gamut, resolution, opacity, edges, faces, ecolo
     # will include a multiple that will include the same 6 key points.
     # In HSL, this will cover all the corners of the RGB space.
     s1 = ColorCyl.steps(
-        [ColorCyl(gspace, [hue, 1 * factor, 1 * factor]) for hue in alg.linspace(0, 360, 2, endpoint=True)],
+        [
+            ColorCyl(gspace, [hue, 1 * factor, 1 * factor])
+            for hue in alg.linspace(0, 360, 2, endpoint=True)
+        ],
         steps=max(7, (resolution // 6) * 6 + 1),
         space=gspace,
-        hue='specified'
+        hue="specified",
     )
     # A generic color at the bottom of the space which we can rotate for
     # interpolation by changing the hue.
@@ -319,38 +367,80 @@ def render_space_cyl(fig, space, gamut, resolution, opacity, edges, faces, ecolo
     # Include at least 3 points of lightness: lightest, darkest, and mid, which in
     # HSL is the most colorful colors.
     for color in s1:
-        s2['hue'] = color['hue']
-        for c in ColorCyl.steps([color, s2], steps=max(3, (resolution // 2) * 2 + 1), space=gspace, hue='specified'):
+        s2["hue"] = color["hue"]
+        for c in ColorCyl.steps(
+            [color, s2],
+            steps=max(3, (resolution // 2) * 2 + 1),
+            space=gspace,
+            hue="specified",
+        ):
             u.append(c[2])
-            v.append(c['hue'])
+            v.append(c["hue"])
             c.convert(space, norm=False, in_place=True)
 
             store_coords(c, x, y, z, flags)
 
             # Adjust gamut to fit the display space
-            s = c.convert('srgb')
+            s = c.convert("srgb")
             if not s.in_gamut():
                 s.fit(**gmap)
             else:
                 s.clip()
 
             if filters:
-                s.filter(filters[0], **filters[1], in_place=True, out_space=s.space()).clip()
+                s.filter(
+                    filters[0],
+                    **filters[1],
+                    in_place=True,
+                    out_space=s.space(),
+                ).clip()
 
             cmap.append(s.to_string(hex=True))
 
     # Calculate the triangles
     tri = Delaunay([*zip(u, v)])
 
-    create3d(fig, x, y, z, tri, cmap, edges, faces, ecolor, fcolor, opacity, filters)
+    create3d(
+        fig, x, y, z, tri, cmap, edges, faces, ecolor, fcolor, opacity, filters
+    )
 
     # Generate tops for spaces that do not normally get tops automatically.
-    if flags['is_hwbish'] or (flags['is_cyl'] and not flags['is_lchish']) or isinstance(cs, HSVish):
+    if (
+        flags["is_hwbish"]
+        or (flags["is_cyl"] and not flags["is_lchish"])
+        or isinstance(cs, HSVish)
+    ):
         cyl_disc(
-            fig, ColorCyl, space, gspace, 'top', resolution, opacity, edges, faces, ecolor, fcolor, gmap, flags, filters
+            fig,
+            ColorCyl,
+            space,
+            gspace,
+            "top",
+            resolution,
+            opacity,
+            edges,
+            faces,
+            ecolor,
+            fcolor,
+            gmap,
+            flags,
+            filters,
         )
     cyl_disc(
-        fig, ColorCyl, space, gspace, 'bottom', resolution, opacity, edges, faces, ecolor, fcolor, gmap, flags, filters
+        fig,
+        ColorCyl,
+        space,
+        gspace,
+        "bottom",
+        resolution,
+        opacity,
+        edges,
+        faces,
+        ecolor,
+        fcolor,
+        gmap,
+        flags,
+        filters,
     )
 
     return fig
@@ -365,33 +455,37 @@ def plot_gamut_in_space(
     size=(800, 800),
     camera=None,
     aspect=None,
-    projection='perspective',
-    filters=()
+    projection="perspective",
+    filters=(),
 ):
     """Plot the given space in sRGB."""
 
     if gmap is None:
         gmap = {}
 
-    io.templates.default = 'plotly_dark' if dark else 'plotly'
+    io.templates.default = "plotly_dark" if dark else "plotly"
 
     if camera is None:
-        camera = {'a': 45, 'e': 45, 'r': math.sqrt(1.25 ** 2 + 1.25 ** 2 + 1.25 ** 2)}
+        camera = {
+            "a": 45,
+            "e": 45,
+            "r": math.sqrt(1.25**2 + 1.25**2 + 1.25**2),
+        }
 
-    a = math.radians((90 - camera['a']) % 360)
-    e = math.radians(90 - camera['e'])
-    r = camera['r']
+    a = math.radians((90 - camera["a"]) % 360)
+    e = math.radians(90 - camera["e"])
+    r = camera["r"]
     y = r * math.sin(e) * math.cos(a)
     x = r * math.sin(e) * math.sin(a)
     z = r * math.cos(e)
 
     if aspect is None:
-        aspect = {'x': 1, 'y': 1, 'z': 1}
+        aspect = {"x": 1, "y": 1, "z": 1}
 
     # Get names for
     target = Color.CS_MAP[space]
     if len(target.CHANNELS) > 3:
-        print('Color spaces with dimensions greater than 3 are not supported')
+        print("Color spaces with dimensions greater than 3 are not supported")
         return None
 
     names = target.CHANNELS
@@ -413,16 +507,18 @@ def plot_gamut_in_space(
         axm = [0, 1, 2]
 
     showbackground = True
-    backgroundcolor = "rgb(230, 230, 230)" if not dark else '#282830'
-    gridcolor = "rgb(255, 255, 255)" if not dark else '#111'
-    zerolinecolor = "rgb(255, 255, 255)" if not dark else '#111'
+    backgroundcolor = "rgb(230, 230, 230)" if not dark else "#282830"
+    gridcolor = "rgb(255, 255, 255)" if not dark else "#111"
+    zerolinecolor = "rgb(255, 255, 255)" if not dark else "#111"
     axis = {
         "showbackground": showbackground,
         "backgroundcolor": backgroundcolor,
         "gridcolor": gridcolor,
         "zerolinecolor": zerolinecolor,
     }
-    xaxis = str(names[axm[0]]) if not is_cyl else f"{names[axm[0]]} (0˚ - 360˚)"
+    xaxis = (
+        str(names[axm[0]]) if not is_cyl else f"{names[axm[0]]} (0˚ - 360˚)"
+    )
     yaxis = str(names[axm[1]])
     zaxis = str(names[axm[2]])
 
@@ -432,48 +528,70 @@ def plot_gamut_in_space(
         title=title,
         width=size[0],
         height=size[1],
-
         # Specify scene layout
         scene=go.layout.Scene(
-            xaxis=go.layout.scene.XAxis(title=xaxis, showticklabels=not is_cyl, **axis),
+            xaxis=go.layout.scene.XAxis(
+                title=xaxis, showticklabels=not is_cyl, **axis
+            ),
             yaxis=go.layout.scene.YAxis(title=yaxis, **axis),
             zaxis=go.layout.scene.ZAxis(title=zaxis, **axis),
-            aspectratio=aspect
+            aspectratio=aspect,
         ),
-
         # Control camera position
         scene_camera={
             "projection": go.layout.scene.camera.Projection(type=projection),
             "center": {"x": 0, "y": 0, "z": 0},
             "up": {"x": 0, "y": 0, "z": 1},
-            "eye": {"x": x, "y": y, "z": z}
-        }
+            "eye": {"x": x, "y": y, "z": z},
+        },
     )
 
     # Create figure to store the plot
     fig = go.Figure(layout=layout)
 
     for gamut, config in gamuts.items():
-        opacity = config.get('opacity', 1)
-        resolution = config.get('resolution', 200)
-        edges = config.get('edges', False)
+        opacity = config.get("opacity", 1)
+        resolution = config.get("resolution", 200)
+        edges = config.get("edges", False)
         ecolor = None
         if isinstance(edges, str):
-            c = Color(edges).convert('srgb').fit(**gmap)
+            c = Color(edges).convert("srgb").fit(**gmap)
             if filters:
-                c.filter(filters[0], **filters[1], in_place=True, out_space=c.space()).clip()
+                c.filter(
+                    filters[0],
+                    **filters[1],
+                    in_place=True,
+                    out_space=c.space(),
+                ).clip()
             ecolor = c.to_string(hex=True, alpha=False)
             edges = True
-        faces = config.get('faces', False)
-        fcolor = ''
+        faces = config.get("faces", False)
+        fcolor = ""
         if isinstance(faces, str):
-            c = Color(faces).convert('srgb').fit(**gmap)
+            c = Color(faces).convert("srgb").fit(**gmap)
             if filters:
-                c.filter(filters[0], **filters[1], in_place=True, out_space=c.space()).clip()
+                c.filter(
+                    filters[0],
+                    **filters[1],
+                    in_place=True,
+                    out_space=c.space(),
+                ).clip()
             fcolor = c.to_string(hex=True, alpha=False)
             faces = True
 
-        render_space_cyl(fig, space, gamut, resolution, opacity, edges, faces, ecolor, fcolor, gmap, filters)
+        render_space_cyl(
+            fig,
+            space,
+            gamut,
+            resolution,
+            opacity,
+            edges,
+            faces,
+            ecolor,
+            fcolor,
+            gmap,
+            filters,
+        )
 
     return fig
 
@@ -484,17 +602,17 @@ def plot_colors(fig, space, gamut, gmap_colors, colors, gmap, filters=()):
     if not gmap_colors and not colors:
         return
 
-    gamut_mapping = gmap_colors.split(';') if gmap_colors.strip() else []
-    non_mapped = colors.split(';') if colors.strip() else []
+    gamut_mapping = gmap_colors.split(";") if gmap_colors.strip() else []
+    non_mapped = colors.split(";") if colors.strip() else []
     if gamut_mapping or non_mapped:
         target = Color.CS_MAP[space]
         flags = {
-            'is_cyl': target.is_polar(),
-            'is_labish': isinstance(target, Labish),
-            'is_lchish': isinstance(target, LChish),
-            'is_hslish': isinstance(target, HSLish),
-            'is_hwbish': isinstance(target, HWBish),
-            'is_hsvish': isinstance(target, HSVish)
+            "is_cyl": target.is_polar(),
+            "is_labish": isinstance(target, Labish),
+            "is_lchish": isinstance(target, LChish),
+            "is_hslish": isinstance(target, HSLish),
+            "is_hwbish": isinstance(target, HWBish),
+            "is_hsvish": isinstance(target, HSVish),
         }
 
         l = len(gamut_mapping)
@@ -506,24 +624,31 @@ def plot_colors(fig, space, gamut, gmap_colors, colors, gmap, filters=()):
             x = []
             y = []
             z = []
-            for c in ([c1, c2] if i < l else [c1]):
+            for c in [c1, c2] if i < l else [c1]:
                 store_coords(c, x, y, z, flags)
 
-            c2.convert('srgb', in_place=True).fit(**gmap)
+            c2.convert("srgb", in_place=True).fit(**gmap)
             if filters:
-                c2.filter(filters[0], **filters[1], in_place=True, out_space=c2.space()).clip()
+                c2.filter(
+                    filters[0],
+                    **filters[1],
+                    in_place=True,
+                    out_space=c2.space(),
+                ).clip()
 
             fig.add_trace(
                 go.Scatter3d(
-                    x=x, y=y, z=z,
-                    line={'color': 'black', 'width': 2},
+                    x=x,
+                    y=y,
+                    z=z,
+                    line={"color": "black", "width": 2},
                     marker={
-                        'color': c2.to_string(hex=True, alpha=False),
-                        'size': [16, 0],
-                        'opacity': 1,
-                        'line': {'width': 2}
+                        "color": c2.to_string(hex=True, alpha=False),
+                        "size": [16, 0],
+                        "opacity": 1,
+                        "line": {"width": 2},
                     },
-                    showlegend=False
+                    showlegend=False,
                 )
             )
 
@@ -536,26 +661,23 @@ def plot_interpolation(
     gmap,
     simulate_alpha,
     interp_gmap,
-    filters=()
+    filters=(),
 ):
     """Plot interpolations."""
 
     if not interp_colors:
         return
 
-    colors = Color.steps(
-        interp_colors.split(';'),
-        **interp_method
-    )
+    colors = Color.steps(interp_colors.split(";"), **interp_method)
 
     target = Color.CS_MAP[space]
     flags = {
-        'is_cyl': target.is_polar(),
-        'is_labish': isinstance(target, Labish),
-        'is_lchish': isinstance(target, LChish),
-        'is_hslish': isinstance(target, HSLish),
-        'is_hwbish': isinstance(target, HWBish),
-        'is_hsvish': isinstance(target, HSVish)
+        "is_cyl": target.is_polar(),
+        "is_labish": isinstance(target, Labish),
+        "is_lchish": isinstance(target, LChish),
+        "is_hslish": isinstance(target, HSLish),
+        "is_hwbish": isinstance(target, HWBish),
+        "is_hsvish": isinstance(target, HSVish),
     }
 
     x = []
@@ -565,35 +687,37 @@ def plot_interpolation(
     for c in colors:
         c.convert(space, in_place=True)
         if interp_gmap:
-            c.fit('srgb', **gmap)
+            c.fit("srgb", **gmap)
         store_coords(c, x, y, z, flags)
-        c.convert('srgb', in_place=True)
+        c.convert("srgb", in_place=True)
         c.fit(**gmap)
         if filters:
-            c.filter(filters[0], **filters[1], in_place=True, out_space=c.space()).clip()
+            c.filter(
+                filters[0], **filters[1], in_place=True, out_space=c.space()
+            ).clip()
         if simulate_alpha:
-            cmap.append(Color.layer([c, 'white'], space='srgb').to_string(hex=True, alpha=False))
+            cmap.append(
+                Color.layer([c, "white"], space="srgb").to_string(
+                    hex=True, alpha=False
+                )
+            )
         else:
             cmap.append(c.to_string(hex=True, alpha=False))
 
     trace = go.Scatter3d(
-        x=x, y=y, z=z,
-        mode = 'markers',
-        marker={'color': cmap, 'opacity': 1},
-        showlegend=False
+        x=x,
+        y=y,
+        z=z,
+        mode="markers",
+        marker={"color": cmap, "opacity": 1},
+        showlegend=False,
     )
 
     fig.add_trace(trace)
 
 
 def plot_harmony(
-    fig,
-    space,
-    harmony,
-    gmap,
-    simulate_alpha,
-    harmony_gmap,
-    filters=()
+    fig, space, harmony, gmap, simulate_alpha, harmony_gmap, filters=()
 ):
     """Plot color harmony."""
 
@@ -601,20 +725,20 @@ def plot_harmony(
         return
 
     hcolor, options = harmony
-    if 'space' not in options:
-        options['space'] = space
-    options['out_space'] = space
+    if "space" not in options:
+        options["space"] = space
+    options["out_space"] = space
 
     colors = Color(hcolor).harmony(**options)
 
     target = Color.CS_MAP[space]
     flags = {
-        'is_cyl': target.is_polar(),
-        'is_labish': isinstance(target, Labish),
-        'is_lchish': isinstance(target, LChish),
-        'is_hslish': isinstance(target, HSLish),
-        'is_hwbish': isinstance(target, HWBish),
-        'is_hsvish': isinstance(target, HSVish)
+        "is_cyl": target.is_polar(),
+        "is_labish": isinstance(target, Labish),
+        "is_lchish": isinstance(target, LChish),
+        "is_hslish": isinstance(target, HSLish),
+        "is_hwbish": isinstance(target, HWBish),
+        "is_hsvish": isinstance(target, HSVish),
     }
 
     cmap = []
@@ -624,17 +748,23 @@ def plot_harmony(
     for s in colors:
         c = s.normalize(nans=False)
         if harmony_gmap:
-            c.fit('srgb', **gmap)
+            c.fit("srgb", **gmap)
         store_coords(c, x, y, z, flags)
-        c.convert('srgb', in_place=True).fit(**gmap)
+        c.convert("srgb", in_place=True).fit(**gmap)
         if filters:
-            c.filter(filters[0], **filters[1], in_place=True, out_space=c.space()).clip()
+            c.filter(
+                filters[0], **filters[1], in_place=True, out_space=c.space()
+            ).clip()
         if simulate_alpha:
-            cmap.append(Color.layer([c, 'white'], space='srgb').to_string(hex=True, alpha=False))
+            cmap.append(
+                Color.layer([c, "white"], space="srgb").to_string(
+                    hex=True, alpha=False
+                )
+            )
         else:
-           cmap.append(c.to_string(hex=True, alpha=False))
+            cmap.append(c.to_string(hex=True, alpha=False))
 
-    if options['name'] in ('wheel', 'rectangle', 'square', 'triad'):
+    if options["name"] in ("wheel", "rectangle", "square", "triad"):
         x.append(x[0])
         y.append(y[0])
         z.append(z[0])
@@ -644,10 +774,12 @@ def plot_harmony(
         size = [8] * len(x)
 
     trace = go.Scatter3d(
-        x=x, y=y, z=z,
-        marker={'size': size, 'color': cmap, 'opacity': 1},
-        line={'color': 'black', 'width': 3},
-        showlegend=False
+        x=x,
+        y=y,
+        z=z,
+        marker={"size": size, "color": cmap, "opacity": 1},
+        line={"color": "black", "width": 3},
+        showlegend=False,
     )
 
     fig.add_trace(trace)
@@ -661,35 +793,31 @@ def plot_average(
     gmap,
     simulate_alpha,
     avg_gmap,
-    filters=()
+    filters=(),
 ):
     """Plot interpolations."""
 
     if not avg_colors:
         return
 
-    parts = avg_colors.split(':')
+    parts = avg_colors.split(":")
 
-    colors = parts[0].split(';')
+    colors = parts[0].split(";")
     if len(parts) == 2:
-        weights = [float(i.strip()) for i in parts[1].split(',')]
+        weights = [float(i.strip()) for i in parts[1].split(",")]
     else:
         weights = None
 
-    color = Color.average(
-        colors,
-        weights,
-        space=avg_options['space']
-    )
+    color = Color.average(colors, weights, space=avg_options["space"])
 
     target = Color.CS_MAP[space]
     flags = {
-        'is_cyl': target.is_polar(),
-        'is_labish': isinstance(target, Labish),
-        'is_lchish': isinstance(target, LChish),
-        'is_hslish': isinstance(target, HSLish),
-        'is_hwbish': isinstance(target, HWBish),
-        'is_hsvish': isinstance(target, HSVish)
+        "is_cyl": target.is_polar(),
+        "is_labish": isinstance(target, Labish),
+        "is_lchish": isinstance(target, LChish),
+        "is_hslish": isinstance(target, HSLish),
+        "is_hwbish": isinstance(target, HWBish),
+        "is_hsvish": isinstance(target, HSVish),
     }
 
     for s in colors:
@@ -699,36 +827,51 @@ def plot_average(
         cmap = []
         c = Color(s).convert(space, in_place=True).normalize(nans=False)
         if avg_gmap:
-            c.fit('srgb', **gmap)
+            c.fit("srgb", **gmap)
         store_coords(c, x, y, z, flags)
-        c.convert('srgb', in_place=True).fit(**gmap)
+        c.convert("srgb", in_place=True).fit(**gmap)
         if filters:
-            c.filter(filters[0], **filters[1], in_place=True, out_space=c.space()).clip()
+            c.filter(
+                filters[0], **filters[1], in_place=True, out_space=c.space()
+            ).clip()
         if simulate_alpha:
-            cmap.append(Color.layer([c, 'white'], space='srgb').to_string(hex=True, alpha=False))
+            cmap.append(
+                Color.layer([c, "white"], space="srgb").to_string(
+                    hex=True, alpha=False
+                )
+            )
         else:
-           cmap.append(c.to_string(comma=True, alpha=False))
+            cmap.append(c.to_string(comma=True, alpha=False))
 
         c = Color(color).convert(space, in_place=True).normalize(nans=False)
         if avg_gmap:
-            c.fit('srgb', **gmap)
+            c.fit("srgb", **gmap)
         store_coords(c, x, y, z, flags)
-        c.convert('srgb', in_place=True).fit(**gmap)
+        c.convert("srgb", in_place=True).fit(**gmap)
         if filters:
-            c.filter(filters[0], **filters[1], in_place=True, out_space=c.space()).clip()
+            c.filter(
+                filters[0], **filters[1], in_place=True, out_space=c.space()
+            ).clip()
         if simulate_alpha:
-            cmap.append(Color.layer([c, 'white'], space='srgb').to_string(hex=True, alpha=False))
+            cmap.append(
+                Color.layer([c, "white"], space="srgb").to_string(
+                    hex=True, alpha=False
+                )
+            )
         else:
             cmap.append(c.to_string(hex=True, alpha=False))
 
         trace = go.Scatter3d(
-            x=x, y=y, z=z,
-            marker={'size': [8, 16], 'color': cmap, 'opacity': 1},
-            line={'color': cmap[0], 'width': 3},
-            showlegend=False
+            x=x,
+            y=y,
+            z=z,
+            marker={"size": [8, 16], "color": cmap, "opacity": 1},
+            line={"color": cmap[0], "width": 3},
+            showlegend=False,
         )
 
         fig.add_trace(trace)
+
 
 def plot_trajectory(
     fig,
@@ -740,17 +883,17 @@ def plot_trajectory(
     marker_size=8,
     line_width=3,
     opacity=1.0,
-    simulate_alpha=False
+    simulate_alpha=False,
 ):
     # Figure out how to place coords in this `space`
     target = Color.CS_MAP[space]
     flags = {
-        'is_cyl': target.is_polar(),
-        'is_labish': isinstance(target, Labish),
-        'is_lchish': isinstance(target, LChish),
-        'is_hslish': isinstance(target, HSLish),
-        'is_hwbish': isinstance(target, HWBish),
-        'is_hsvish': isinstance(target, HSVish)
+        "is_cyl": target.is_polar(),
+        "is_labish": isinstance(target, Labish),
+        "is_lchish": isinstance(target, LChish),
+        "is_hslish": isinstance(target, HSLish),
+        "is_hwbish": isinstance(target, HWBish),
+        "is_hsvish": isinstance(target, HSVish),
     }
 
     x = []
@@ -766,20 +909,29 @@ def plot_trajectory(
         store_coords(c, x, y, z, flags)
 
         # choose marker fill color: display in sRGB, gamut-mapped
-        c_disp = c.convert('srgb')
+        c_disp = c.convert("srgb")
         if not c_disp.in_gamut():
             c_disp.fit(**gmap)
         else:
             c_disp.clip()
         if filters:
-            c_disp.filter(filters[0], **filters[1], in_place=True, out_space=c_disp.space()).clip()
+            c_disp.filter(
+                filters[0],
+                **filters[1],
+                in_place=True,
+                out_space=c_disp.space(),
+            ).clip()
 
         if simulate_alpha:
-            cmap.append(Color.layer([c_disp, 'white'], space='srgb').to_string(hex=True, alpha=False))
+            cmap.append(
+                Color.layer([c_disp, "white"], space="srgb").to_string(
+                    hex=True, alpha=False
+                )
+            )
         else:
             cmap.append(c_disp.to_string(hex=True, alpha=False))
 
-    mode = 'lines+markers' if connect_line else 'markers'
+    mode = "lines+markers" if connect_line else "markers"
 
     fig.add_trace(
         go.Scatter3d(
@@ -789,122 +941,144 @@ def plot_trajectory(
             opacity=opacity,
             mode=mode,
             marker={
-                'size': marker_size,
-                'color': cmap,
-                'opacity': 1,
-                'line': {'width': 1, 'color': 'black'}
+                "size": marker_size,
+                "color": cmap,
+                "opacity": 1,
+                "line": {"width": 1, "color": "black"},
             },
-            line={'width': line_width, 'color': 'black'} if connect_line else {'width': 0},
-            showlegend=False
+            line={"width": line_width, "color": "black"}
+            if connect_line
+            else {"width": 0},
+            showlegend=False,
         )
     )
-
 
 
 def main():
     """Main."""
 
-    parser = argparse.ArgumentParser(prog='3d_diagrams', description='Plot 3D gamut in a different color spaces.')
-    parser.add_argument('--space', '-s', help='Desired space.')
+    parser = argparse.ArgumentParser(
+        prog="3d_diagrams",
+        description="Plot 3D gamut in a different color spaces.",
+    )
+    parser.add_argument("--space", "-s", help="Desired space.")
 
     # Gamut and gamut mapping
     parser.add_argument(
-        '--gamut',
-        '-g',
-        action='append',
+        "--gamut",
+        "-g",
+        action="append",
         default=[],
         help=(
             "Gamut space to render space in. Can be followed by a JSON config in the form 'space:{}' to set `edges`,"
-            '`faces`, `opacity`, or `resolution`. `edges` and `faces` can be a boolean to disable or enable them or '
-            'color to configure them all as a specific color.'
-        )
+            "`faces`, `opacity`, or `resolution`. `edges` and `faces` can be a boolean to disable or enable them or "
+            "color to configure them all as a specific color."
+        ),
     )
     parser.add_argument(
-        '--gmap',
-        default='raytrace',
+        "--gmap",
+        default="raytrace",
         help=(
             "Gamut mapping algorithm. To set additional options, follow the algorithm with with a JSON string and "
             "containing the parameters in the form of 'algorithm:{}'."
-        )
+        ),
     )
-    parser.add_argument('--gmap-colors', default='', help='Color(s) to gamut map, separated by semicolons.')
     parser.add_argument(
-        '--colors',
-        default='',
-        help='Plot arbitrary color points. Colors are separated with semicolons.'
+        "--gmap-colors",
+        default="",
+        help="Color(s) to gamut map, separated by semicolons.",
+    )
+    parser.add_argument(
+        "--colors",
+        default="",
+        help="Plot arbitrary color points. Colors are separated with semicolons.",
     )
 
     # Interpolation visualization
     parser.add_argument(
-        '--avg-colors',
-        default='',
-        help="Colors that should be averaged together separated by semicolons."
+        "--avg-colors",
+        default="",
+        help="Colors that should be averaged together separated by semicolons.",
     )
     parser.add_argument(
-        '--average-options',
-        default='{}',
-        help=(
-            "Averaging configuration (JSON string)."
-        )
+        "--average-options",
+        default="{}",
+        help=("Averaging configuration (JSON string)."),
     )
 
-    parser.add_argument('--interp-colors', default='', help='Interpolation colors separated by semicolons.')
     parser.add_argument(
-        '--interp-method',
-        default='linear',
+        "--interp-colors",
+        default="",
+        help="Interpolation colors separated by semicolons.",
+    )
+    parser.add_argument(
+        "--interp-method",
+        default="linear",
         help=(
             "Interpolation configuration. Interpolation method followed by an optional JSON containing options: "
             "'method: {}'"
-        )
+        ),
     )
     parser.add_argument(
-        '--harmony',
-        default='',
+        "--harmony",
+        default="",
         help=(
             "Harmony configuration: 'color:harmony'. Harmony can be followed by an optional JSON containing options: "
             "'color:harmony: {}'"
-        )
+        ),
     )
     parser.add_argument(
-        '--mix-alpha',
-        action='store_true',
-        help="Simulate interpolation/averaging/harmony opacity by overlaying on white."
+        "--mix-alpha",
+        action="store_true",
+        help="Simulate interpolation/averaging/harmony opacity by overlaying on white.",
     )
     parser.add_argument(
-        '--mix-gmap',
-        action='store_true',
-        help="Force plotted interpolation/averaging/harmony results to be gamut mapped."
+        "--mix-gmap",
+        action="store_true",
+        help="Force plotted interpolation/averaging/harmony results to be gamut mapped.",
     )
 
     parser.add_argument(
-        '--filter',
-        default='',
+        "--filter",
+        default="",
         help=(
             "Apply filter. Filter options can be provided as a JSON string after filter name: 'filter:{}'."
-        )
+        ),
     )
 
     # Graphical and plotting options
-    parser.add_argument('--title', '-t', default='', help="Provide a title for the diagram.")
-    parser.add_argument('--dark', action="store_true", help="Use dark theme.")
-    parser.add_argument('--output', '-o', default='', help='Output file.')
-    parser.add_argument('--height', '-H', type=int, default=800, help="Height")
-    parser.add_argument('--width', '-W', type=int, default=800, help="Width")
+    parser.add_argument(
+        "--title", "-t", default="", help="Provide a title for the diagram."
+    )
+    parser.add_argument("--dark", action="store_true", help="Use dark theme.")
+    parser.add_argument("--output", "-o", default="", help="Output file.")
+    parser.add_argument("--height", "-H", type=int, default=800, help="Height")
+    parser.add_argument("--width", "-W", type=int, default=800, help="Width")
 
     # Camera and perspective
-    parser.add_argument('--pos', '-p', default=None, help="Position of camara 'x:y:z'")
-    parser.add_argument('--azimuth', '-A', type=float, default=45, help="Camera X position")
-    parser.add_argument('--elevation', '-E', type=float, default=45, help="Camera Y position")
-    parser.add_argument('--distance', '-D', type=float, default=2.5, help="Camera Z position")
     parser.add_argument(
-        '--aspect-ratio', '-R',
-        default='1:1:1',
-        help="Aspect ratio. Set to 0:0:0 to leave aspect ratio untouched."
+        "--pos", "-p", default=None, help="Position of camara 'x:y:z'"
     )
     parser.add_argument(
-        '--projection', '-P',
-        default='perspective',
-        help="Projection mode, perspective or orthographic"
+        "--azimuth", "-A", type=float, default=45, help="Camera X position"
+    )
+    parser.add_argument(
+        "--elevation", "-E", type=float, default=45, help="Camera Y position"
+    )
+    parser.add_argument(
+        "--distance", "-D", type=float, default=2.5, help="Camera Z position"
+    )
+    parser.add_argument(
+        "--aspect-ratio",
+        "-R",
+        default="1:1:1",
+        help="Aspect ratio. Set to 0:0:0 to leave aspect ratio untouched.",
+    )
+    parser.add_argument(
+        "--projection",
+        "-P",
+        default="perspective",
+        help="Projection mode, perspective or orthographic",
     )
 
     args = parser.parse_args()
@@ -912,22 +1086,34 @@ def main():
     gamuts = {}
     first = None
     for gamut in args.gamut:
-        parts = [p.strip() if not e else json.loads(p) for e, p in enumerate(gamut.split(':', 1))]
+        parts = [
+            p.strip() if not e else json.loads(p)
+            for e, p in enumerate(gamut.split(":", 1))
+        ]
         gamuts[parts[0]] = {} if len(parts) == 1 else parts[1]
         first = parts[0]
     if first is None:
-        first = 'srgb'
-        gamuts['srgb'] = {}
+        first = "srgb"
+        gamuts["srgb"] = {}
 
-    aspect = {k: float(v) for k, v in zip(['x', 'y', 'z'], args.aspect_ratio.split(':'))}
-    parts = [p.strip() if not e else json.loads(p) for e, p in enumerate(args.gmap.split(':', 1))]
-    gmap = {'method': parts[0]}
+    aspect = {
+        k: float(v)
+        for k, v in zip(["x", "y", "z"], args.aspect_ratio.split(":"))
+    }
+    parts = [
+        p.strip() if not e else json.loads(p)
+        for e, p in enumerate(args.gmap.split(":", 1))
+    ]
+    gmap = {"method": parts[0]}
     if len(parts) == 2:
         gmap.update(parts[1])
 
     filters = []
     if args.filter:
-        parts = [p.strip() if not e else json.loads(p) for e, p in enumerate(args.filter.split(':', 1))]
+        parts = [
+            p.strip() if not e else json.loads(p)
+            for e, p in enumerate(args.filter.split(":", 1))
+        ]
         filters.append(parts[0])
         if len(parts) == 2:
             filters.append(parts[1])
@@ -942,14 +1128,17 @@ def main():
         dark=args.dark,
         gmap=gmap,
         size=(args.width, args.height),
-        camera={'a': args.azimuth, 'e': args.elevation, 'r': args.distance},
+        camera={"a": args.azimuth, "e": args.elevation, "r": args.distance},
         aspect=aspect,
         projection=args.projection,
-        filters=filters
+        filters=filters,
     )
 
-    parts = [p.strip() if not e else json.loads(p) for e, p in enumerate(args.interp_method.split(':', 1))]
-    interp = {'method': parts[0], 'hue': 'shorter', 'steps': 100}
+    parts = [
+        p.strip() if not e else json.loads(p)
+        for e, p in enumerate(args.interp_method.split(":", 1))
+    ]
+    interp = {"method": parts[0], "hue": "shorter", "steps": 100}
     if len(parts) == 2:
         interp.update(parts[1])
 
@@ -962,7 +1151,7 @@ def main():
         gmap,
         args.mix_alpha,
         args.mix_gmap,
-        filters
+        filters,
     )
 
     avg_options = {"space": "srgb-linear"}
@@ -975,14 +1164,18 @@ def main():
         gmap,
         args.mix_alpha,
         args.mix_gmap,
-        filters
+        filters,
     )
 
-    parts = [p.strip() if e < 2 else json.loads(p) for e, p in enumerate(args.harmony.split(':', 2)) if p]
+    parts = [
+        p.strip() if e < 2 else json.loads(p)
+        for e, p in enumerate(args.harmony.split(":", 2))
+        if p
+    ]
     harmony_config = []
     if parts:
         hcolor = parts[0]
-        harmony = {'name': parts[1]}
+        harmony = {"name": parts[1]}
         if len(parts) == 3:
             harmony.update(parts[2])
         harmony_config = [hcolor, harmony]
@@ -994,28 +1187,37 @@ def main():
         gmap,
         args.mix_alpha,
         args.mix_gmap,
-        filters
+        filters,
     )
 
     # Plot gamut mapping examples
-    plot_colors(fig, args.space, first, args.gmap_colors, args.colors, gmap, filters)
+    plot_colors(
+        fig, args.space, first, args.gmap_colors, args.colors, gmap, filters
+    )
 
     # Show or save the data as an image, etc.
     if fig:
         if args.output:
-            filetype = os.path.splitext(args.output)[1].lstrip('.').lower()
-            if filetype == 'html':
-                with open(args.output, 'w') as f:
+            filetype = os.path.splitext(args.output)[1].lstrip(".").lower()
+            if filetype == "html":
+                with open(args.output, "w") as f:
                     f.write(io.to_html(fig))
-            elif filetype == 'json':
+            elif filetype == "json":
                 io.write_json(fig, args.output)
             else:
-                with open(args.output, 'wb') as f:
-                    f.write(fig.to_image(format=filetype, width=args.width, height=args.height))
+                with open(args.output, "wb") as f:
+                    f.write(
+                        fig.to_image(
+                            format=filetype,
+                            width=args.width,
+                            height=args.height,
+                        )
+                    )
         else:
-            fig.show('browser')
+            fig.show("browser")
         return 0
     return 1
+
 
 def plot_sphere_in_oklch(
     fig,
@@ -1029,21 +1231,23 @@ def plot_sphere_in_oklch(
     faces=False,
     ecolor=None,
     fcolor=None,
-    equal_metric=False    # <- new flag, see below
+    equal_metric=False,  # <- new flag, see below
 ):
-    space = 'oklch'
+    space = "oklch"
     target = Color.CS_MAP[space]
     flags = {
-        'is_cyl': target.is_polar(),
-        'is_labish': isinstance(target, Labish),
-        'is_lchish': isinstance(target, LChish),
-        'is_hslish': isinstance(target, HSLish),
-        'is_hwbish': isinstance(target, HWBish),
-        'is_hsvish': isinstance(target, HSVish)
+        "is_cyl": target.is_polar(),
+        "is_labish": isinstance(target, Labish),
+        "is_lchish": isinstance(target, LChish),
+        "is_hslish": isinstance(target, HSLish),
+        "is_hwbish": isinstance(target, HWBish),
+        "is_hsvish": isinstance(target, HSVish),
     }
 
     # Center in OKLab (Euclidean space behind OKLCH)
-    c_center = Color(center).convert('oklab', in_place=True).normalize(nans=False)
+    c_center = (
+        Color(center).convert("oklab", in_place=True).normalize(nans=False)
+    )
     L0, a0, b0 = c_center[0], c_center[1], c_center[2]
 
     # Parametric sphere in (L, a, b)
@@ -1064,18 +1268,24 @@ def plot_sphere_in_oklch(
     inside_mask = []
 
     for Lv, av, bv in zip(L_vals, a_vals, b_vals):
-        c = Color('oklab', [Lv, av, bv]).convert(space, in_place=True).normalize(nans=False)
+        c = (
+            Color("oklab", [Lv, av, bv])
+            .convert(space, in_place=True)
+            .normalize(nans=False)
+        )
 
         # Basic L sanity; out-of-range L is definitely not useful
         if not (0.0 <= c[0] <= 1.0):
             inside_mask.append(False)
-            x.append(0.0); y.append(0.0); z.append(0.0)
-            cmap.append('#000000')
+            x.append(0.0)
+            y.append(0.0)
+            z.append(0.0)
+            cmap.append("#000000")
             continue
 
         store_coords(c, x, y, z, flags)
 
-        s = c.convert('srgb')
+        s = c.convert("srgb")
         in_gamut = s.in_gamut()
         inside_mask.append(in_gamut)
 
@@ -1085,10 +1295,15 @@ def plot_sphere_in_oklch(
             else:
                 s.clip()
             if filters:
-                s.filter(filters[0], **filters[1], in_place=True, out_space=s.space()).clip()
+                s.filter(
+                    filters[0],
+                    **filters[1],
+                    in_place=True,
+                    out_space=s.space(),
+                ).clip()
             cmap.append(s.to_string(hex=True, alpha=False))
         else:
-            cmap.append('#000000')
+            cmap.append("#000000")
 
     inside_mask = np.asarray(inside_mask, dtype=bool)
 
@@ -1131,16 +1346,17 @@ def plot_sphere_in_oklch(
         ecolor=ecolor,
         fcolor=fcolor,
         opacity=opacity,
-        filters=filters
+        filters=filters,
     )
 
     if equal_metric:
         set_equal_metric_aspect(fig)
 
+
 def plot_sphere_in_oklch2(
     fig,
-    center,              # Color spec, interpreted via Color()
-    radius,              # OKLab radius
+    center,  # Color spec, interpreted via Color()
+    radius,  # OKLab radius
     gmap,
     filters=(),
     resolution=24,
@@ -1149,21 +1365,23 @@ def plot_sphere_in_oklch2(
     faces=False,
     ecolor=None,
     fcolor=None,
-    outside_color='#000000'
+    outside_color="#000000",
 ):
-    space = 'oklch'
+    space = "oklch"
     target = Color.CS_MAP[space]
     flags = {
-        'is_cyl': target.is_polar(),
-        'is_labish': isinstance(target, Labish),
-        'is_lchish': isinstance(target, LChish),
-        'is_hslish': isinstance(target, HSLish),
-        'is_hwbish': isinstance(target, HWBish),
-        'is_hsvish': isinstance(target, HSVish)
+        "is_cyl": target.is_polar(),
+        "is_labish": isinstance(target, Labish),
+        "is_lchish": isinstance(target, LChish),
+        "is_hslish": isinstance(target, HSLish),
+        "is_hwbish": isinstance(target, HWBish),
+        "is_hsvish": isinstance(target, HSVish),
     }
 
     # Center in OKLab (Euclidean)
-    c_center = Color(center).convert('oklab', in_place=True).normalize(nans=False)
+    c_center = (
+        Color(center).convert("oklab", in_place=True).normalize(nans=False)
+    )
     L0, a0, b0 = c_center[0], c_center[1], c_center[2]
 
     # Parametric sphere in (L, a, b)
@@ -1181,20 +1399,29 @@ def plot_sphere_in_oklch2(
 
     for Lv, av, bv in zip(L_vals, a_vals, b_vals):
         # Build OKLab color, convert to OKLCH for consistency with the space
-        c = Color('oklab', [Lv, av, bv]).convert(space, in_place=True).normalize(nans=False)
+        c = (
+            Color("oklab", [Lv, av, bv])
+            .convert(space, in_place=True)
+            .normalize(nans=False)
+        )
 
         # Map to plotted coordinates (LCh → Lab embedding)
         store_coords(c, x, y, z, flags)
 
         # Decide vertex color based on sRGB gamut
-        s = c.convert('srgb')
+        s = c.convert("srgb")
         if s.in_gamut():
             if not s.in_gamut():
                 s.fit(**gmap)
             else:
                 s.clip()
             if filters:
-                s.filter(filters[0], **filters[1], in_place=True, out_space=s.space()).clip()
+                s.filter(
+                    filters[0],
+                    **filters[1],
+                    in_place=True,
+                    out_space=s.space(),
+                ).clip()
             cmap.append(s.to_string(hex=True, alpha=False))
         else:
             cmap.append(outside_color)
@@ -1217,8 +1444,9 @@ def plot_sphere_in_oklch2(
         ecolor=ecolor,
         fcolor=fcolor,
         opacity=opacity,
-        filters=filters
+        filters=filters,
     )
+
 
 def plot_sphere_in_oklch3(
     fig,
@@ -1233,22 +1461,24 @@ def plot_sphere_in_oklch3(
     ecolor=None,
     fcolor=None,
     draw_boundary=True,
-    boundary_color='black',
-    boundary_width=3
+    boundary_color="black",
+    boundary_width=3,
 ):
-    space = 'oklch'
+    space = "oklch"
     target = Color.CS_MAP[space]
     flags = {
-        'is_cyl': target.is_polar(),
-        'is_labish': isinstance(target, Labish),
-        'is_lchish': isinstance(target, LChish),
-        'is_hslish': isinstance(target, HSLish),
-        'is_hwbish': isinstance(target, HWBish),
-        'is_hsvish': isinstance(target, HSVish)
+        "is_cyl": target.is_polar(),
+        "is_labish": isinstance(target, Labish),
+        "is_lchish": isinstance(target, LChish),
+        "is_hslish": isinstance(target, HSLish),
+        "is_hwbish": isinstance(target, HWBish),
+        "is_hsvish": isinstance(target, HSVish),
     }
 
     # 1) Center in OKLab (Euclidean)
-    c_center = Color(center).convert('oklab', in_place=True).normalize(nans=False)
+    c_center = (
+        Color(center).convert("oklab", in_place=True).normalize(nans=False)
+    )
     L0, a0, b0 = c_center[0], c_center[1], c_center[2]
 
     # 2) Parametric sphere in (L, a, b)
@@ -1270,20 +1500,26 @@ def plot_sphere_in_oklch3(
 
     for Lv, av, bv in zip(L_vals, a_vals, b_vals):
         # OKLab -> OKLCH (for consistency with space)
-        c = Color('oklab', [Lv, av, bv]).convert(space, in_place=True).normalize(nans=False)
+        c = (
+            Color("oklab", [Lv, av, bv])
+            .convert(space, in_place=True)
+            .normalize(nans=False)
+        )
 
         # Optionally reject totally crazy L, but not strictly required
         if not (0.0 <= c[0] <= 1.0):
             inside_mask.append(False)
-            x.append(0.0); y.append(0.0); z.append(0.0)
-            cmap.append('#000000')
+            x.append(0.0)
+            y.append(0.0)
+            z.append(0.0)
+            cmap.append("#000000")
             continue
 
         # Map to 3D coords used in gamut plotting
         store_coords(c, x, y, z, flags)
 
         # sRGB for display + in-gamut test
-        s = c.convert('srgb')
+        s = c.convert("srgb")
         in_gamut = s.in_gamut()
         inside_mask.append(in_gamut)
 
@@ -1293,11 +1529,16 @@ def plot_sphere_in_oklch3(
             else:
                 s.clip()
             if filters:
-                s.filter(filters[0], **filters[1], in_place=True, out_space=s.space()).clip()
+                s.filter(
+                    filters[0],
+                    **filters[1],
+                    in_place=True,
+                    out_space=s.space(),
+                ).clip()
             cmap.append(s.to_string(hex=True, alpha=False))
         else:
             # color won't be used for clipped mesh, but keep list aligned
-            cmap.append('#000000')
+            cmap.append("#000000")
 
     inside_mask = np.asarray(inside_mask, dtype=bool)
 
@@ -1341,7 +1582,7 @@ def plot_sphere_in_oklch3(
         ecolor=ecolor,
         fcolor=fcolor,
         opacity=opacity,
-        filters=filters
+        filters=filters,
     )
 
     # ----- 3b) Boundary curve: edges where inside/outside differ -----
@@ -1373,10 +1614,10 @@ def plot_sphere_in_oklch3(
                     x=xe,
                     y=ye,
                     z=ze,
-                    mode='lines',
-                    line={'color': boundary_color, 'width': boundary_width},
+                    mode="lines",
+                    line={"color": boundary_color, "width": boundary_width},
                     showlegend=False,
-                    name=''
+                    name="",
                 )
             )
 
@@ -1388,9 +1629,9 @@ def set_equal_metric_aspect(fig):
 
     for tr in fig.data:
         # Just be defensive in case some traces don't have full 3D coords
-        tx = getattr(tr, 'x', None)
-        ty = getattr(tr, 'y', None)
-        tz = getattr(tr, 'z', None)
+        tx = getattr(tr, "x", None)
+        ty = getattr(tr, "y", None)
+        tz = getattr(tr, "z", None)
         if tx is None or ty is None or tz is None:
             continue
         xs.extend([v for v in tx if v is not None])
@@ -1412,22 +1653,18 @@ def set_equal_metric_aspect(fig):
 
     fig.update_layout(
         scene=dict(
-            aspectmode='manual',
-            aspectratio=dict(
-                x=dx / m,
-                y=dy / m,
-                z=dz / m
-            )
+            aspectmode="manual", aspectratio=dict(x=dx / m, y=dy / m, z=dz / m)
         )
     )
+
 
 def freeze_scene_axes(fig):
     xs, ys, zs = [], [], []
 
     for tr in fig.data:
-        tx = getattr(tr, 'x', None)
-        ty = getattr(tr, 'y', None)
-        tz = getattr(tr, 'z', None)
+        tx = getattr(tr, "x", None)
+        ty = getattr(tr, "y", None)
+        tz = getattr(tr, "z", None)
         if tx is None or ty is None or tz is None:
             continue
         xs.extend([v for v in tx if v is not None])
@@ -1450,7 +1687,5 @@ def freeze_scene_axes(fig):
     )
 
 
-
-        
 if __name__ == "__main__":
     sys.exit(main())
