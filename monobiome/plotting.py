@@ -1,3 +1,5 @@
+"""Plotting functions for palettes and curves."""
+
 from importlib.metadata import version
 
 import numpy as np
@@ -20,15 +22,12 @@ from monobiome.constants import (
 
 VERSION = version("monobiome")
 
+
 def plot_hue_chroma_bounds() -> tuple[plt.Figure, plt.Axes]:
     name_h_map = {}
     ax_h_map = {}
     fig, axes = plt.subplots(
-        len(monotone_h_map),
-        1,
-        sharex=True,
-        sharey=True,
-        figsize=(4, 10)
+        len(monotone_h_map), 1, sharex=True, sharey=True, figsize=(4, 10)
     )
 
     for i, h_str in enumerate(Lpoints_Cstar_Hmap):
@@ -36,23 +35,23 @@ def plot_hue_chroma_bounds() -> tuple[plt.Figure, plt.Axes]:
 
         l_space_Cmax = Lspace_Cmax_Hmap[h_str]
         l_points_Cstar = Lpoints_Cstar_Hmap[h_str]
-        
+
         if _h not in ax_h_map:
             ax_h_map[_h] = axes[i]
         ax = ax_h_map[_h]
-        
+
         if _h not in name_h_map:
             name_h_map[_h] = []
         name_h_map[_h].append(h_str)
 
         # plot Cmax and Cstar
         ax.plot(L_space, l_space_Cmax, c="g", alpha=0.3, label="Cmax")
-        
+
         cstar_label = f"{'accent' if h_str in accent_h_map else 'monotone'} C*"
         ax.plot(L_points, l_points_Cstar, alpha=0.7, label=cstar_label)
-        
+
         ax.title.set_text(f"Hue [${_h}$] - {'|'.join(name_h_map[_h])}")
-        
+
     axes[-1].set_xlabel("Lightness (%)")
     axes[-1].set_xticks([L_points[0], L_points[-1]])
 
@@ -64,14 +63,15 @@ def plot_hue_chroma_bounds() -> tuple[plt.Figure, plt.Axes]:
     fig.legend(
         unique.values(),
         unique.keys(),
-        loc='lower center',
+        loc="lower center",
         bbox_to_anchor=(0.5, -0.06),
-        ncol=3
+        ncol=3,
     )
 
     plt.suptitle(f"$C^*$ curves for hue groups (v{VERSION})")
 
     return fig, axes
+
 
 def plot_hue_chroma_star() -> tuple[plt.Figure, plt.Axes]:
     fig, ax = plt.subplots(1, 1, figsize=(8, 6))
@@ -88,25 +88,30 @@ def plot_hue_chroma_star() -> tuple[plt.Figure, plt.Axes]:
 
         _h = h_map[h_str]
         h_colors = [
-            Color(
-                'oklch', [_l/100, _c, _h]
-            ).convert("srgb").fit(method="oklch-chroma")
+            Color("oklch", [_l / 100, _c, _h])
+            .convert("srgb")
+            .fit(method="oklch-chroma")
             for _l, _c in zip(L_points, Lpoints_Cstar, strict=True)
         ]
-        
+
         x = np.asarray(L_points)
         y = np.asarray(Lpoints_Cstar)
         pts = np.column_stack([x, y]).reshape(-1, 1, 2)
         segs = np.concatenate([pts[:-1], pts[1:]], axis=1)
         rgb = np.asarray(h_colors)
         seg_colors = (rgb[:-1] + rgb[1:]) / 2
-        lc = LineCollection(segs, colors=seg_colors, linewidth=3,
-                            capstyle="round", joinstyle="round",
-                            label=h_str)
+        lc = LineCollection(
+            segs,
+            colors=seg_colors,
+            linewidth=3,
+            capstyle="round",
+            joinstyle="round",
+            label=h_str,
+        )
 
         ax.add_collection(lc)
         ax.autoscale_view()
-        
+
     ax.set_xlabel("Lightness (%)")
     ax.set_xticks([L_points[0], 45, 50, 55, 60, 65, 70, L_points[-1]])
 
@@ -114,13 +119,14 @@ def plot_hue_chroma_star() -> tuple[plt.Figure, plt.Axes]:
 
     return fig, ax
 
+
 def palette_image(
     palette: dict[str, dict[int, str]],
     cell_size: int = 40,
-    keys: list[str] | None = None
+    keys: list[str] | None = None,
 ) -> tuple[np.ndarray, list[str], list[list[int]]]:
     names = list(palette.keys()) if keys is None else keys
-        
+
     row_count = len(names)
     col_counts = [len(palette[n]) for n in names]
     max_cols = max(col_counts)
@@ -142,6 +148,7 @@ def palette_image(
             img[r0:r1, c0:c1, :] = rgb
 
     return img, names, lightness_keys_per_row
+
 
 def show_palette(
     palette: dict[str, dict[int, str]],
@@ -183,6 +190,7 @@ def show_palette(
     fig.subplots_adjust(0, 0, 1, 1, hspace=0, wspace=0)
 
     return fig, ax
+
 
 if __name__ == "__main__":
     keys = [

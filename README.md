@@ -8,7 +8,7 @@ loosely resemble) are designed to achieve identical contrast with the accents,
 and thus any one of the options can be selected to change the feeling of
 downstream themes without sacrificing readability.
 
-![Theme preview](images/repo_preview_primary.png)
+![Theme preview](doc/static/images/repo_preview_primary.png)
 _(Preview of light and dark alpine theme variants)_
 
 The name "monobiome" connects the palette to its two key sources of

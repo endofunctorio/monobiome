@@ -1,3 +1,5 @@
+"""Scheme generation and output file preparation."""
+
 from typing import Literal
 from functools import cache
 from collections.abc import Callable
@@ -20,24 +22,24 @@ def compute_dma_map(
     lightness_direction: Literal["lighter", "darker"] | None = None,
 ) -> dict[str, dict]:
     """
-    For threshold `dT`, compute the nearest accent shades that exceed that
+    For threshold ``dT``, compute the nearest accent shades that exceed that
     threshold for every monotone shade.
 
-    `lightness_direction` restricts hue solutions relative to each monotone
-    based on its relative lightness. If `lighter`, we require that accent
+    ``lightness_direction`` restricts hue solutions relative to each monotone
+    based on its relative lightness. If ``lighter``, we require that accent
     lightnesses are strictly larger than the base; if "darker", we require
     accents lightnesses are at most that of the base. If
-    `lightness_direction=None`, we recover undirected behavior and simply allow
-    either, which generally accepts the smallest lightness value satisfying the
-    distance constraint. Conceptually, accents on either "lightness side" of
-    the base satisfy the contrast requirements, but mixing very light and very
-    dark accents is generally not desired when we're solving for themes (e.g.,
-    an L40 base with 0.1 OKLCH distance could yield an L10 red accent but an
-    L60 blue accent, both lying on the sphere centered at the base; that's what
-    we're avoiding by specifying a direction). When a lightness direction is
-    specified and it's not possible for all accents to lie on the same side,
-    that's treated the same as a no-solution (i.e., omitted from the returned
-    map).
+    ``lightness_direction=None``, we recover undirected behavior and simply
+    allow either, which generally accepts the smallest lightness value
+    satisfying the distance constraint. Conceptually, accents on either
+    "lightness side" of the base satisfy the contrast requirements, but mixing
+    very light and very dark accents is generally not desired when we're
+    solving for themes (e.g., an L40 base with 0.1 OKLCH distance could yield
+    an L10 red accent but an L60 blue accent, both lying on the sphere centered
+    at the base; that's what we're avoiding by specifying a direction). When a
+    lightness direction is specified and it's not possible for all accents to
+    lie on the same side, that's treated the same as a no-solution (i.e.,
+    omitted from the returned map).
 
     Returns: map of minimum constraint satisfying accent colors for monotone
         spectra
@@ -61,22 +63,22 @@ def compute_dma_map(
 
     if metric is None:
         metric = oklch_distance
-    
+
     oklch_hlc_map = compute_hlc_map("oklch")
     oklch_color_map = {
         c_name: [Color(c_str) for c_str in c_str_dict.values()]
         for c_name, c_str_dict in oklch_hlc_map.items()
     }
-    
+
     dT_mL_acol_map = {}
     for m_name in monotone_h_map:
         mL_acol_map = {}
         m_colors = oklch_color_map[m_name]
-        
+
         for m_color in m_colors:
             mL = m_color.coords()[0]
             acol_min_map = {}
-            
+
             for a_name in accent_h_map:
                 a_colors = oklch_color_map[a_name]
                 if lightness_direction == "lighter":
@@ -86,25 +88,23 @@ def compute_dma_map(
 
                 oklch_dists = filter(
                     lambda d: (d[1] - dT) >= 0,
-                    [
-                        (ac, metric(m_color, ac))
-                        for ac in a_colors
-                    ]
+                    [(ac, metric(m_color, ac)) for ac in a_colors],
                 )
                 oklch_dists = list(oklch_dists)
                 if oklch_dists:
                     min_a_color = min(oklch_dists, key=lambda t: t[1])[0]
                     acol_min_map[a_name] = min_a_color
-    
+
             # make sure the current monotone level has *all* accents; o/w
             # ignore
             if len(acol_min_map) < len(accent_h_map):
                 continue
 
-            mL_acol_map[round(mL*100)] = acol_min_map
+            mL_acol_map[round(mL * 100)] = acol_min_map
         dT_mL_acol_map[m_name] = mL_acol_map
 
     return dT_mL_acol_map
+
 
 def generate_scheme_groups(
     mode: str,
@@ -130,11 +130,11 @@ def generate_scheme_groups(
     """
 
     metric_map = {
-        "wcag": lambda mc,ac: ac.contrast(mc, method='wcag21'),
+        "wcag": lambda mc, ac: ac.contrast(mc, method="wcag21"),
         "oklch": oklch_distance,
-        "lightness": lambda mc,ac: abs(mc.coords()[0]-ac.coords()[0])*100,
+        "lightness": lambda mc, ac: abs(mc.coords()[0] - ac.coords()[0]) * 100,
     }
-    
+
     metric_func = metric_map[metric]
     l_dir = "lighter" if mode == "dark" else "darker"
     dT_mL_acol_map = compute_dma_map(
@@ -147,7 +147,7 @@ def generate_scheme_groups(
         for m_name, mL_acol_dict in dT_mL_acol_map.items()
         if l_base in mL_acol_dict
     }
-    
+
     # the `mL_acol_dict` only includes lightnesses where all accent colors were
     # within threshold. Coverage here will be partial if, at the `mL`, there is
     # some monotone base that doesn't have all accents within threshold. This
@@ -164,7 +164,7 @@ def generate_scheme_groups(
             f"for {mode} mode at {l_base=}@{distance=}"
         )
     accent_colors = Lma_map[biome]
-    
+
     meta_pairs = [
         ("version", version("monobiome")),
         ("mode", mode),
@@ -182,38 +182,34 @@ def generate_scheme_groups(
     # `l_step` (from their respective bases)
     term_pairs = [
         ("background", f"f{{{{{biome}.l{l_base}}}}}"),
-        ("selection_bg", f"f{{{{{biome}.l{l_base+l_step}}}}}"),
-        ("selection_fg", f"f{{{{{biome}.l{l_base+term_fg_gap-l_step}}}}}"),
-        ("foreground", f"f{{{{{biome}.l{l_base+term_fg_gap}}}}}"),
-        ("cursor", f"f{{{{{biome}.l{l_base+term_fg_gap-l_step}}}}}"),
-        ("cursor_text", f"f{{{{{biome}.l{l_base+l_step}}}}}"),
+        ("selection_bg", f"f{{{{{biome}.l{l_base + l_step}}}}}"),
+        ("selection_fg", f"f{{{{{biome}.l{l_base + term_fg_gap - l_step}}}}}"),
+        ("foreground", f"f{{{{{biome}.l{l_base + term_fg_gap}}}}}"),
+        ("cursor", f"f{{{{{biome}.l{l_base + term_fg_gap - l_step}}}}}"),
+        ("cursor_text", f"f{{{{{biome}.l{l_base + l_step}}}}}"),
     ]
 
     monotone_pairs = []
     monotone_pairs += [
-        (f"bg{i}", f"f{{{{{biome}.l{l_base+i*l_step}}}}}")
+        (f"bg{i}", f"f{{{{{biome}.l{l_base + i * l_step}}}}}")
         for i in range(4)
     ]
     monotone_pairs += [
-        (f"fg{3-i}", f"f{{{{{biome}.l{fg_gap+l_base+i*l_step}}}}}")
+        (f"fg{3 - i}", f"f{{{{{biome}.l{fg_gap + l_base + i * l_step}}}}}")
         for i in range(4)
     ]
- 
+
     accent_pairs = [
         ("black", f"f{{{{{biome}.l{l_base}}}}}"),
-        ("grey", f"f{{{{{biome}.l{l_base+grey_gap}}}}}"),
-        ("white", f"f{{{{{biome}.l{l_base+term_fg_gap-2*l_step}}}}}"),
+        ("grey", f"f{{{{{biome}.l{l_base + grey_gap}}}}}"),
+        ("white", f"f{{{{{biome}.l{l_base + term_fg_gap - 2 * l_step}}}}}"),
     ]
     for color_name, mb_accent in accent_color_map.items():
-        aL = round(100*accent_colors[mb_accent].coords()[0])
-        accent_pairs.append(
-            (
-                color_name,
-                f"f{{{{{mb_accent}.l{aL}}}}}"
-            )
-        )
-    
+        aL = round(100 * accent_colors[mb_accent].coords()[0])
+        accent_pairs.append((color_name, f"f{{{{{mb_accent}.l{aL}}}}}"))
+
     return meta_pairs, term_pairs, monotone_pairs, accent_pairs
+
 
 def generate_scheme(
     mode: str,
@@ -243,50 +239,83 @@ def generate_scheme(
         term_bright_offset *= -1
 
     meta, _, mt, ac = generate_scheme_groups(
-        mode, biome, metric, distance,
-        l_sys, l_step,
-        fg_gap, grey_gap, term_fg_gap,
-        full_color_map
+        mode,
+        biome,
+        metric,
+        distance,
+        l_sys,
+        l_step,
+        fg_gap,
+        grey_gap,
+        term_fg_gap,
+        full_color_map,
     )
 
     _, term, _, term_norm_ac = generate_scheme_groups(
-        mode, biome, metric, distance,
-        l_app, l_step,
-        fg_gap, grey_gap, term_fg_gap,
-        term_color_map
+        mode,
+        biome,
+        metric,
+        distance,
+        l_app,
+        l_step,
+        fg_gap,
+        grey_gap,
+        term_fg_gap,
+        term_color_map,
     )
     _, _, _, term_bright_ac = generate_scheme_groups(
-        mode, biome, metric, distance,
-        l_app + term_bright_offset, l_step,
-        fg_gap, grey_gap, term_fg_gap,
-        term_color_map
+        mode,
+        biome,
+        metric,
+        distance,
+        l_app + term_bright_offset,
+        l_step,
+        fg_gap,
+        grey_gap,
+        term_fg_gap,
+        term_color_map,
     )
 
     _, _, _, diff_dim_ac = generate_scheme_groups(
-        mode, biome, "oklch", 0.08,
-        l_sys, l_step,
-        fg_gap, grey_gap, term_fg_gap,
-        term_color_map
+        mode,
+        biome,
+        "oklch",
+        0.08,
+        l_sys,
+        l_step,
+        fg_gap,
+        grey_gap,
+        term_fg_gap,
+        term_color_map,
     )
     _, _, _, diff_norm_ac = generate_scheme_groups(
-        mode, biome, "oklch", 0.08,
-        l_sys + term_bright_offset, l_step,
-        fg_gap, grey_gap, term_fg_gap,
-        term_color_map
+        mode,
+        biome,
+        "oklch",
+        0.08,
+        l_sys + term_bright_offset,
+        l_step,
+        fg_gap,
+        grey_gap,
+        term_fg_gap,
+        term_color_map,
     )
 
     _, _, vim_mt, vim_ac = generate_scheme_groups(
-        mode, biome, metric, distance,
-        l_app, l_step,
-        fg_gap, grey_gap, term_fg_gap,
-        vim_color_map
+        mode,
+        biome,
+        metric,
+        distance,
+        l_app,
+        l_step,
+        fg_gap,
+        grey_gap,
+        term_fg_gap,
+        vim_color_map,
     )
 
     def pair_strings(pair_list: list[tuple[str, str]]) -> list[str]:
-        return [
-            f"{lhs:<12} = \"{rhs}\""
-            for lhs, rhs in pair_list
-        ]
+        return [f'{lhs:<12} = "{rhs}"' for lhs, rhs in pair_list]
 
     mb_version = version("monobiome")
     scheme_pairs = [

@@ -7,22 +7,19 @@ from monobiome.constants import monotone_h_map
 
 
 def register_parser(subparsers: _SubparserType) -> None:
-    parser = subparsers.add_parser(
-        "scheme",
-        help="create scheme variants"
-    )
+    parser = subparsers.add_parser("scheme", help="create scheme variants")
 
     parser.add_argument(
         "mode",
         type=str,
         choices=["dark", "light"],
-        help="scheme mode (light or dark)"
+        help="scheme mode (light or dark)",
     )
     parser.add_argument(
         "biome",
         type=str,
         choices=list(monotone_h_map.keys()),
-        help="biome setting for scheme"
+        help="biome setting for scheme",
     )
     parser.add_argument(
         "-m",
@@ -30,7 +27,7 @@ def register_parser(subparsers: _SubparserType) -> None:
         type=str,
         default="oklch",
         choices=["wcag", "oklch", "lightness"],
-        help="metric to use for measuring swatch distances"
+        help="metric to use for measuring swatch distances",
     )
 
     # e.g., wcag=4.5; oklch=0.40; lightness=40
@@ -94,7 +91,7 @@ def handle_scheme(args: Namespace, parser: ArgumentParser) -> None:
     output = args.output
 
     mode = args.mode
-    biome =  args.biome
+    biome = args.biome
     metric = args.metric
     distance = args.distance
     l_base = args.l_base

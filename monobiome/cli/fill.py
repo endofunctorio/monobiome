@@ -11,19 +11,12 @@ from monobiome.palette import generate_palette
 
 def register_parser(subparsers: _SubparserType) -> None:
     parser = subparsers.add_parser(
-        "fill",
-        help="fill scheme templates for applications"
+        "fill", help="fill scheme templates for applications"
     )
 
+    parser.add_argument("scheme", type=str, help="scheme file path")
     parser.add_argument(
-        "scheme",
-        type=str,
-        help="scheme file path"
-    )
-    parser.add_argument(
-        "template",
-        nargs="?",
-        help="template file path (defaults to stdin)"
+        "template", nargs="?", help="template file path (defaults to stdin)"
     )
     parser.add_argument(
         "-p",

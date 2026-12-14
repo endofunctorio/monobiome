@@ -6,10 +6,7 @@ from monobiome.palette import generate_palette
 
 
 def register_parser(subparsers: _SubparserType) -> None:
-    parser = subparsers.add_parser(
-        "palette",
-        help="generate primary palette"
-    )
+    parser = subparsers.add_parser("palette", help="generate primary palette")
 
     parser.add_argument(
         "-n",

@@ -5,12 +5,14 @@ from monobiome.cli import fill, scheme, palette
 
 logger: logging.Logger = logging.getLogger(__name__)
 
+
 def configure_logging(log_level: int) -> None:
     """
     Configure logger's logging level.
     """
 
     logger.setLevel(log_level)
+
 
 def create_parser() -> ArgumentParser:
     parser = ArgumentParser(

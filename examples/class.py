@@ -1,4 +1,3 @@
-
 class WLBPosteriorEstimator(PosteriorEstimatorTrainer):
     """
     Weighted likelihood bootstrap (WLB) estimator.
@@ -61,11 +60,12 @@ class WLBPosteriorEstimator(PosteriorEstimatorTrainer):
             "sampler": SubsetRandomSampler(self.val_indices.tolist()),
         }
         if dataloader_kwargs is not None:
-            train_loader_kwargs = dict(train_loader_kwargs, **dataloader_kwargs)
+            train_loader_kwargs = dict(
+                train_loader_kwargs, **dataloader_kwargs
+            )
             val_loader_kwargs = dict(val_loader_kwargs, **dataloader_kwargs)
 
         train_loader = data.DataLoader(dataset, **train_loader_kwargs)
         val_loader = data.DataLoader(dataset, **val_loader_kwargs)
 
         return train_loader, val_loader
-
