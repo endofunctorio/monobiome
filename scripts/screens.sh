@@ -27,7 +27,7 @@ for biome in "${biomes[@]}"; do
             sleep 1
 
             echo "Taking screenshot..."
-            "$render_script" 1920 1440 "images/render/$prefix-$biome-$mode-d$dist.png" nvim \
+            "$render_script" 1920 1440 "doc/static/images/render/$prefix-$biome-$mode-d$dist.png" nvim \
                 +':highlight Cursor blend=100' \
                 +':set guicursor=n:block-Cursor' \
                 +':silent! setlocal nonumber nocursorline signcolumn=no foldcolumn=no' \

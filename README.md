@@ -32,11 +32,11 @@ smoothly as a function of lightness within sRGB gamut bounds.
 
 | Chroma curves                                            | Color trajectories                       |
 |----------------------------------------------------------|------------------------------------------|
-| ![Chroma curves](images/release/1.5.5/chroma-curves.png) | ![Trajectories](images/trajectories.gif) |
+| ![Chroma curves](doc/static/images/release/1.5.5/chroma-curves.png) | ![Trajectories](doc/static/images/trajectories.gif) |
 
 | Palette                                      |
 |----------------------------------------------|
-| ![Palette](images/release/1.5.5/palette.png) |
+| ![Palette](doc/static/images/release/1.5.5/palette.png) |
 
 Chroma curves are designed specifically to establish a distinct role for each
 accent and are non-intersecting over the lightness domain (hence the distinct
@@ -62,7 +62,7 @@ varying only in lightness from dark to light grey.
 
 | Dark themes                            | Light themes                             |
 |----------------------------------------|------------------------------------------|
-| ![Dark themes](images/dark_themes.png) | ![Light themes](images/light_themes.png) |
+| ![Dark themes](doc/static/images/dark_themes.png) | ![Light themes](doc/static/images/light_themes.png) |
 
 Themes are derived from the `monobiome` palette by selecting a monotone base
 (the "biome"), a base lightness, and a contrast level. Although one can use
@@ -80,8 +80,8 @@ background color (`alpine` biome with a lightness of 20) under variable radii:
 
 |                     | `-l 20 -d 0.3`                                    | `-l 20 -d 0.4`                                    | `-l 20 -d 0.5`                                    |
 |---------------------|---------------------------------------------------|---------------------------------------------------|---------------------------------------------------|
-| Color visualization | ![](images/oklch/mb_b20_d30.gif)                  | ![](images/oklch/mb_b20_d40.gif)                  | ![](images/oklch/mb_b20_d50.gif)                  |
-| Editor preview      | ![](images/render/v140-demo-alpine-dark-d0.3.png) | ![](images/render/v140-demo-alpine-dark-d0.4.png) | ![](images/render/v140-demo-alpine-dark-d0.5.png) |
+| Color visualization | ![](doc/static/images/oklch/mb_b20_d30.gif)                  | ![](doc/static/images/oklch/mb_b20_d40.gif)                  | ![](doc/static/images/oklch/mb_b20_d50.gif)                  |
+| Editor preview      | ![](doc/static/images/render/v140-demo-alpine-dark-d0.3.png) | ![](doc/static/images/render/v140-demo-alpine-dark-d0.4.png) | ![](doc/static/images/render/v140-demo-alpine-dark-d0.5.png) |
 
 In short, the base lightness (`-l`) dictates the brightness of the background,
 and the contrast (`-d`) controls how perceptually distinct the accent colors
@@ -99,7 +99,7 @@ themes:
 ![
   Diagram depicting how themes colors are selected by harshness and mapped onto
   application-specific elements
-](images/vim_theme_elements.png)
+](doc/static/images/vim_theme_elements.png)
 
 Note how theme elements are mapped onto the general identifiers `bg0-bg3` for
 backgrounds, `fg0-fg3` for foregrounds, and `gray` for a central gray tone. The
@@ -114,7 +114,7 @@ automatically.
 The full palette $\rightarrow$ scheme $\rightarrow$ template $\rightarrow$
 theme pipeline can be seen in detail below: 
 
-![Generation pipeline](images/theme_generation_pipeline.png)
+![Generation pipeline](doc/static/images/theme_generation_pipeline.png)
 
 This figure demonstrates how `kitty` themes are generated, but the process is
 generic to any palette, scheme, and app. This is implemented in two stages

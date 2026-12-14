@@ -10,9 +10,9 @@ __pycache__/
 # vendor and build files
 dist/
 build/
-docs/_autoref/
-docs/_autosummary/
-docs/_build/
+doc/_autoref/
+doc/_autosummary/
+doc/_build/
 
 # local
 /Makefile

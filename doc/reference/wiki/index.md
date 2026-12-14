@@ -1,0 +1,6 @@
+# Wiki
+
+```{toctree}
+design
+themes
+```

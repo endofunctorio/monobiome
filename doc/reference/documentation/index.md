@@ -1,0 +1,5 @@
+# Documentation
+
+```{toctree}
+sphinx
+```

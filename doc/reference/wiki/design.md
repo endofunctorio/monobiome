@@ -20,7 +20,7 @@ defined around a single palette is 1) sufficiently _distinct_, 2) attains
 sufficient _breadth_ under the palette, and 3) upholds _relative invariance_
 under key properties (e.g., lightness differences).
 
-![How themes are created](images/theme_creation.png)
+![How themes are created](../../static/images/theme_creation.png)
 
 ## Example
 The following is a natural solution to these constraints, demonstrated on a
