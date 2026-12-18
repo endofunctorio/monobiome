@@ -21,13 +21,12 @@ def compute_dma_map(
     metric: Callable | None = None,
     lightness_direction: Literal["lighter", "darker"] | None = None,
 ) -> dict[str, dict]:
-    """
-    For threshold ``dT``, compute the nearest accent shades that exceed that
+    """For threshold ``dT``, compute the nearest accent shades that exceed that
     threshold for every monotone shade.
 
     ``lightness_direction`` restricts hue solutions relative to each monotone
     based on its relative lightness. If ``lighter``, we require that accent
-    lightnesses are strictly larger than the base; if "darker", we require
+    lightnesses are strictly larger than the base; if ``darker``, we require
     accents lightnesses are at most that of the base. If
     ``lightness_direction=None``, we recover undirected behavior and simply
     allow either, which generally accepts the smallest lightness value
@@ -44,6 +43,8 @@ def compute_dma_map(
     Returns: map of minimum constraint satisfying accent colors for monotone
         spectra
 
+    .. code-block::
+
         {
             "alpine": {
                 "oklch( ... )": {
@@ -55,7 +56,6 @@ def compute_dma_map(
             ...
         }
     """
-
     if lightness_direction not in (None, "lighter", "darker"):
         raise ValueError(
             f"Unknown lightness direction: {lightness_direction!r}"
@@ -118,8 +118,7 @@ def generate_scheme_groups(
     term_fg_gap: int,
     accent_color_map: dict[str, str],
 ) -> tuple[list[tuple[str, str]], ...]:
-    """
-    Note: based on the requested mode, we explicitly solve for the intended
+    """Note: based on the requested mode, we explicitly solve for the intended
     lightness direction of the accents to ensure the solved scheme is cohesive
     (e.g., not one very bright accent and one very dark accent).
 
@@ -128,7 +127,6 @@ def generate_scheme_groups(
         biome: biome setting
         metric: one of ["wcag", "oklch", "lightness"]
     """
-
     metric_map = {
         "wcag": lambda mc, ac: ac.contrast(mc, method="wcag21"),
         "oklch": oklch_distance,

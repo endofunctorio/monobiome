@@ -30,6 +30,9 @@ monotone_h_map = parameters.get("monotone_h_map", {})
 accent_h_map = parameters.get("accent_h_map", {})
 h_map = {**monotone_h_map, **accent_h_map}
 
+Lspace_Cmax_Hmap = {
+    h_str: [l_maxC_h(_L, _h) for _L in L_space] for h_str, _h in h_map.items()
+}
 """
 Compute chroma maxima at provided lightness levels across hues.
 
@@ -43,11 +46,8 @@ A map with max chroma values for each hue across lightness space
        ...
     }
 """
-Lspace_Cmax_Hmap = {
-    h_str: [l_maxC_h(_L, _h) for _L in L_space] for h_str, _h in h_map.items()
-}
 
-
+Lpoints_Cqbr_Hmap = {}
 """
 Set QBR curves, *unbounded* chroma curves for all hues
 
@@ -59,6 +59,11 @@ Set QBR curves, *unbounded* chroma curves for all hues
           "red": [ Bezier@L=10, Bezier@L=11, Bezier@L=12, ... ],
           ...
        }
+"""
+
+QBR_ctrl_Hmap = {}
+"""
+Set QBR curves, *unbounded* chroma curves for all hues
 
 2. Three bezier control points for each hue's chroma curve
 
@@ -73,8 +78,6 @@ Set QBR curves, *unbounded* chroma curves for all hues
           ...
        }
 """
-Lpoints_Cqbr_Hmap = {}
-QBR_ctrl_Hmap = {}
 
 for h_str, _h in monotone_h_map.items():
     Lpoints_Cqbr_Hmap[h_str] = np.array(
@@ -102,24 +105,24 @@ for h_str, _h in accent_h_map.items():
     p_100 = np.array([100, 0])
 
     B_L_points = bezier_y_at_x(
-        p_0, p_Cmax, p_100, h_weights.get(h_str, 1), L_points
+        p_0, p_Cmax, p_100, h_weights.get(h_str, 1.0), L_points
     )
     Lpoints_Cqbr_Hmap[h_str] = B_L_points
     QBR_ctrl_Hmap[h_str] = np.vstack([p_0, p_Cmax, p_100])
 
 
+Lpoints_Cstar_Hmap = {}
 """
 Bezier chroma values, but bounded to attainable gamut colors (bezier fit
 can produce invalid chroma values)
 
 .. code-block:: python
 
-    h_L_points_Cstar = {
+    Lpoints_Cstar_Hmap = {
        "red": [ bounded-bezier@L=10, bounded-bezier@L=11, ... ],
        ...
     }
 """
-Lpoints_Cstar_Hmap = {}
 
 for h_str, L_points_C in Lpoints_Cqbr_Hmap.items():
     _h = h_map[h_str]

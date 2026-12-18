@@ -12,8 +12,7 @@ _SubparserType = _SubParsersAction[ArgumentParser]
 
 
 def oklch_distance(xc: Color, yc: Color) -> float:
-    """
-    Compute the distance between two colors in OKLCH space.
+    """Compute the distance between two colors in OKLCH space.
 
     Note: ``xc`` and ``yc`` are presumed to be OKLCH colors already, such that
     ``.coords()`` yields an ``(l, c, h)`` triple directly rather than first
@@ -23,7 +22,6 @@ def oklch_distance(xc: Color, yc: Color) -> float:
     1. ``xc.distance(yc, space="oklch")``: 500k evals takes ~2s
     2. This method: 500k evals takes ~0.2s
     """
-
     l1, c1, h1 = xc.coords()
     l2, c2, h2 = yc.coords()
 

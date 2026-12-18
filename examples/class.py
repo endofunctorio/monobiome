@@ -1,6 +1,5 @@
 class WLBPosteriorEstimator(PosteriorEstimatorTrainer):
-    """
-    Weighted likelihood bootstrap (WLB) estimator.
+    """Weighted likelihood bootstrap (WLB) estimator.
 
     Trains models to approximate draws from the *weight posterior* (under
     Jeffrey's prior).
@@ -19,14 +18,12 @@ class WLBPosteriorEstimator(PosteriorEstimatorTrainer):
         resume_training: bool = False,
         dataloader_kwargs: dict | None = None,
     ) -> tuple[data.DataLoader, data.DataLoader]:
-        """
-        Add logic for generating session-specific WLB weights.
+        """Add logic for generating session-specific WLB weights.
 
         This is probably the easiest place to stick some fixed weights on a
         point-wise basis for a given training run, and we load them later where
         we need them in the ``train()`` loop.
         """
-
         theta, x, prior_masks = self.get_simulations(starting_round)
 
         # generate session specific WLB weights to attach point-wise

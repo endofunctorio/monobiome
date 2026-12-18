@@ -310,6 +310,20 @@ general-purpose application config manager. `symconf` provides the templating
 subsystem used for `monobiome` internals, and can be configured to apply live
 theme updates to many apps with a single command line invocation.
 
+## Authorship and AI tool use
+Provided this is an open source package, we believe users should be discerning
+and able to assess a disclosure of authorship. The source code, documentation,
+and core package design/motivation found in this repository are *virtually 100%
+human-written*, with the common exceptions of attributable, static references
+like Stack Overflow, etc. The vast majority of this project was conceived prior
+to AI software tools becoming widely viable, and relatively minor maintenance
+updates have been the only required changes in the time since, all of which
+have been written by the package maintainer.
+
+We additionally rely on `ty` for type checking and `ruff` for linting and
+formatting consistency. All published documentation (like this `README`)
+*strictly excludes* any AI-written text or summaries.
+
 
 [1]: https://github.com/isa/TextMate-Themes/blob/master/monoindustrial.tmTheme
 [2]: https://addons.mozilla.org/en-US/firefox/collections/18495484/monobiome/

@@ -28,7 +28,6 @@ FORCE_OWN_GAMUT = {"ryb", "ryb-biased"}
 
 def get_face_color(cmap, simplex, filters):
     """Get best color."""
-
     return Color.average(
         [cmap[simplex[0]], cmap[simplex[1]], cmap[simplex[2]]], space="srgb"
     ).to_string(hex=True)
@@ -36,7 +35,6 @@ def get_face_color(cmap, simplex, filters):
 
 def create_custom_hsl(gamut):
     """Create a custom color object that has access to a special `hsl-gamut` space to map surface in."""
-
     cs = Color.CS_MAP[gamut]
     hsl = Color.CS_MAP["hsl"]
     scale = not isinstance(cs, RGBish)
@@ -61,7 +59,6 @@ def create_custom_hsl(gamut):
 
         def to_base(self, coords):
             """Convert from RGB to HSL."""
-
             # Convert from HSL back to its original space
             coords = hsl.to_base(coords)
             # Scale and offset the values back to the origin space's configuration
@@ -82,7 +79,6 @@ def create_custom_hsl(gamut):
 
         def from_base(self, coords):
             """Convert from HSL to RGB."""
-
             # Undo order a given color spaces points based on its type
             coords = [coords[i] for i in self.INDEXES]
             # Scale and offset the values such that channels are between 0 - 1
@@ -110,7 +106,6 @@ def create3d(
     fig, x, y, z, tri, cmap, edges, faces, ecolor, fcolor, opacity, filters
 ):
     """Create the 3D renders."""
-
     i, j, k = tri.simplices.T
     if opacity:
         mesh = go.Mesh3d(
@@ -183,12 +178,10 @@ def cyl_disc(
     flags,
     filters,
 ):
-    """
-    Plot cylindrical disc on either top or bottom of an RGB cylinder.
+    """Plot cylindrical disc on either top or bottom of an RGB cylinder.
 
     Expectation is either a HSL, HSV, or HSB style cylinder.
     """
-
     cs = ColorCyl.CS_MAP[gamut]
     factor = cs.channels[1].high
 
@@ -256,7 +249,6 @@ def cyl_disc(
 
 def store_coords(c, x, y, z, flags):
     """Store coordinates."""
-
     # LCh spaces
     if flags["is_lchish"]:
         light, chroma, hue = c._space.names()
@@ -310,7 +302,6 @@ def render_space_cyl(
     filters,
 ):
     """Renders the color space using an HSL cylinder that is then mapped to the given space."""
-
     target = Color.CS_MAP[space]
     flags = {
         "is_cyl": target.is_polar(),
@@ -459,7 +450,6 @@ def plot_gamut_in_space(
     filters=(),
 ):
     """Plot the given space in sRGB."""
-
     if gmap is None:
         gmap = {}
 
@@ -598,7 +588,6 @@ def plot_gamut_in_space(
 
 def plot_colors(fig, space, gamut, gmap_colors, colors, gmap, filters=()):
     """Plot gamut mapping."""
-
     if not gmap_colors and not colors:
         return
 
@@ -664,7 +653,6 @@ def plot_interpolation(
     filters=(),
 ):
     """Plot interpolations."""
-
     if not interp_colors:
         return
 
@@ -720,7 +708,6 @@ def plot_harmony(
     fig, space, harmony, gmap, simulate_alpha, harmony_gmap, filters=()
 ):
     """Plot color harmony."""
-
     if not harmony:
         return
 
@@ -796,7 +783,6 @@ def plot_average(
     filters=(),
 ):
     """Plot interpolations."""
-
     if not avg_colors:
         return
 
@@ -956,7 +942,6 @@ def plot_trajectory(
 
 def main():
     """Main."""
-
     parser = argparse.ArgumentParser(
         prog="3d_diagrams",
         description="Plot 3D gamut in a different color spaces.",

@@ -8,7 +8,7 @@ version = "1.5.8"
 description = "Monobiome color palette"
 requires-python = ">=3.12"
 authors = [
-  { name="Sam Griesemer", email="git@olog.io" },
+  { name="Sam Griesemer", email="git@ord.sh" },
 ]
 readme = "README.md"
 license = "MIT"
@@ -19,8 +19,7 @@ keywords = [
 classifiers = [
     "Programming Language :: Python",
     "Operating System :: OS Independent",
-    "Development Status :: 3 - Alpha",
-
+    "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "Intended Audience :: End Users/Desktop",
 ]
@@ -58,10 +57,10 @@ test = [
 ]
 
 [project.urls]
-Homepage = "https://doc.olog.io/monobiome"
-Documentation = "https://doc.olog.io/monobiome"
-Repository = "https://git.olog.io/olog/monobiome"
-Issues = "https://git.olog.io/olog/monobiome/issues"
+Homepage = "https://doc.ord.sh/monobiome"
+Documentation = "https://doc.ord.sh/monobiome"
+Repository = "https://git.ord.sh/efx/monobiome"
+Issues = "https://git.ord.sh/efx/monobiome/issues"
 
 [tool.setuptools.packages.find]
 include = ["monobiome*"]
@@ -72,8 +71,13 @@ include = ["monobiome*"]
 [tool.ruff]
 line-length = 79
 
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+docstring-code-format = true
+
 [tool.ruff.lint]
-select = ["ANN", "E", "F", "UP", "B", "SIM", "I", "C4", "PERF"]
+select = ["ANN", "D", "E", "F", "UP", "B", "SIM", "I", "C4", "PERF"]
 
 [tool.ruff.lint.isort]
 length-sort = true
@@ -81,10 +85,8 @@ order-by-type = false
 force-sort-within-sections = false
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101"]
+"test/**" = ["S101"]
 "**/__init__.py" = ["F401"]
 
-[tool.ruff.format]
-quote-style = "double"
-indent-style = "space"
-docstring-code-format = true
+[tool.ruff.lint.pydocstyle]
+convention = "google"
